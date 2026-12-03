@@ -27,6 +27,7 @@ def test_health_ok(test_db_session: Session):
     body = res.json()
     assert body["status"] == "healthy"
     assert body["service"] == "user-service"
+    assert body["version"] == "0.1.1"
     assert body["database"] == "connected"
 
 

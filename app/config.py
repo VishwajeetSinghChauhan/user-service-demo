@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     APP_NAME: str = "user-service"
-    APP_VERSION: str = "0.1.0"
+    APP_VERSION: str = "0.1.1"
     APP_ENV: Literal["development", "test", "production"] = "development"
 
     HOST: str = "0.0.0.0"
