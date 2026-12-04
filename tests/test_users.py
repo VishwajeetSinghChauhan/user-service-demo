@@ -27,7 +27,7 @@ def test_health_ok(test_db_session: Session):
     body = res.json()
     assert body["status"] == "healthy"
     assert body["service"] == "user-service"
-    assert body["version"] == "0.1.1"
+    assert body["version"] == "0.1.2"
     assert body["database"] == "connected"
 
 
@@ -242,3 +242,21 @@ def test_profile_privacy_owner_auth_and_internal_service(test_db_session: Sessio
 def test_get_missing_user_returns_404(test_db_session: Session):
     res = _request("GET", "/api/v1/users/999999")
     assert res.status_code == 404
+
+
+def test_metrics_endpoint_and_route_template_safety(test_db_session: Session):
+    _request("GET", "/health")
+    _request("GET", "/api/v1/users/987654")
+    _request("GET", "/unknown/alice@secret.example/token123")
+
+    res = _request("GET", "/metrics")
+    assert res.status_code == 200
+    body = res.text
+    assert "http_requests_total" in body
+    assert "http_request_duration_seconds_bucket" in body
+    assert 'path="/health"' in body
+    assert 'path="/api/v1/users/{user_id}"' in body
+    assert 'path="unmatched"' in body
+    assert "987654" not in body
+    assert "alice@secret.example" not in body
+    assert "token123" not in body

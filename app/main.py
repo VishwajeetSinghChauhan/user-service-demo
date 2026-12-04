@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.api.users import router as users_router
 from app.config import settings
+from app.core.metrics import register_metrics
 from app.database import Base, engine, get_db
 from app.models.user import User  # noqa: F401 - ensure model is registered on Base.metadata
 from app.schemas.user import HealthResponse
@@ -52,6 +53,7 @@ app = FastAPI(
 )
 
 app.include_router(users_router)
+register_metrics(app)
 
 
 @app.get(
